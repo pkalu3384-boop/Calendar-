@@ -18,8 +18,14 @@ app.include_router(booking_router)
 async def security_headers(request, call_next):
     if request.method in ("POST", "DELETE", "PUT", "PATCH"):
         origin = request.headers.get("origin")
-        if origin and origin != str(request.base_url).rstrip("/"):
-            return JSONResponse({"detail": "Cross-origin request rejected."}, 403)
+        if origin:
+            allowed = {str(request.base_url).rstrip("/")}
+            fp = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip()
+            fh = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+            if fp and fh:
+                allowed.add(f"{fp}://{fh}")
+            if origin not in allowed:
+                return JSONResponse({"detail": "Cross-origin request rejected."}, 403)
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"

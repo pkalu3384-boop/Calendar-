@@ -117,7 +117,8 @@ router = APIRouter(tags=["booking"])
 # Database helpers
 # ---------------------------------------------------------------------------
 def _db_path() -> Path:
-    data_dir = Path(os.getenv("MED_DATA_DIR", str(ROOT / "private_data")))
+    default_dir = "/tmp/calvora_data" if os.getenv("VERCEL") else str(ROOT / "private_data")
+    data_dir = Path(os.getenv("MED_DATA_DIR", default_dir))
     data_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     return data_dir / "workspace.sqlite3"
 
